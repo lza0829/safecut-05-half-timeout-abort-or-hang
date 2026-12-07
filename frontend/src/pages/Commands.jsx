@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
-import { cmdLabel } from "../format";
+import { cmdLabel, cmdStatusZh } from "../format";
 
 export default function Commands() {
   const [list, setList] = useState([]);
@@ -16,9 +16,9 @@ export default function Commands() {
           <thead><tr><th>号</th><th>轴</th><th>类型</th><th>目标</th><th>速度</th><th>状态</th><th>备注</th></tr></thead>
           <tbody>
             {list.map((c) => (
-              <tr key={c.id}>
+              <tr key={c.id} className={c.status === "aborted" && String(c.note).includes("到窗") ? "row-danger" : ""}>
                 <td>{c.id}</td><td>{c.axis_id}</td><td>{c.kind}</td>
-                <td>{c.target ?? "-"}</td><td>{c.speed ?? "-"}</td><td>{c.status}</td><td>{c.note}</td>
+                <td>{c.target ?? "-"}</td><td>{c.speed ?? "-"}</td><td>{cmdStatusZh(c.status)}</td><td>{c.note}</td>
               </tr>
             ))}
           </tbody>

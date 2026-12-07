@@ -80,6 +80,16 @@ def half_finish(body: dict = Body(...)):
     return m.finish_half(bool(body.get("commit", True)))
 
 
+@router.get("/晾置规")
+def hang_policy_get():
+    return m.get_hang_policy()
+
+
+@router.post("/晾置规")
+def hang_policy_set(body: dict = Body(...)):
+    return m.set_hang_policy(str(body.get("timeout_mode", "hold")), body.get("window_seconds", 8))
+
+
 @router.get("/半截令")
 def half_list():
     return m.list_half()

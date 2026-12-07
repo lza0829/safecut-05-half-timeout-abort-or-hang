@@ -8,7 +8,7 @@ export default function Verify() {
   return (
     <div className="page">
       <h2>安切合缝</h2>
-      <p className="sub">对照急停柱、轴态灯与指令槽未完令。撕裂用人话列出，不扔 JSON。</p>
+      <p className="sub">对照急停柱、轴态灯与指令槽未完令，并专核晾置账：到窗中止必落 aborted、晾置中无运动中假态、中点角不漂。撕裂用人话列出，不扔 JSON。</p>
       <div className="panel">
         <button type="button" onClick={async () => {
           const r = await api.verify();

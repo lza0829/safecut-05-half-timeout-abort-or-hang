@@ -50,7 +50,18 @@ CREATE TABLE IF NOT EXISTS half_cut (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   command_id INTEGER,
   phase TEXT NOT NULL,
-  note TEXT DEFAULT ''
+  note TEXT DEFAULT '',
+  axis_id TEXT DEFAULT '',
+  mid_pos REAL,
+  window_seconds REAL,
+  deadline_ts REAL,
+  timeout_mode TEXT DEFAULT '',
+  timeout_state TEXT DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS hang_policy (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  timeout_mode TEXT NOT NULL,
+  window_seconds REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,12 +71,35 @@ CREATE TABLE IF NOT EXISTS events (
 );
 '''
 
+# 老库补列：列已存在时跳过。
+_MIGRATIONS = [
+    "ALTER TABLE half_cut ADD COLUMN axis_id TEXT DEFAULT ''",
+    "ALTER TABLE half_cut ADD COLUMN mid_pos REAL",
+    "ALTER TABLE half_cut ADD COLUMN window_seconds REAL",
+    "ALTER TABLE half_cut ADD COLUMN deadline_ts REAL",
+    "ALTER TABLE half_cut ADD COLUMN timeout_mode TEXT DEFAULT ''",
+    "ALTER TABLE half_cut ADD COLUMN timeout_state TEXT DEFAULT ''",
+]
+
 
 def connect() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    for sql in _MIGRATIONS:
+        try:
+            con.execute(sql)
+            con.commit()
+        except sqlite3.OperationalError:
+            pass  # 列已存在
+    # 晾置规单例：永不缺行，权威口始终可读
+    row = con.execute("SELECT id FROM hang_policy WHERE id=1").fetchone()
+    if row is None:
+        con.execute(
+            "INSERT INTO hang_policy(id, timeout_mode, window_seconds) VALUES (1, 'hold', 8)"
+        )
+        con.commit()
     return con
 
 

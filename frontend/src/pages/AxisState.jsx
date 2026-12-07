@@ -10,7 +10,7 @@ export default function AxisState() {
   return (
     <div className="page">
       <h2>轴态灯</h2>
-      <p className="sub">空闲 / 运动中 / 冻结 / 急停切断。急停柱状态旁读。</p>
+      <p className="sub">空闲 / 运动中 / 冻结 / 急停切断。半截晾在中点时呈「冻结」而不是长期运动中，到窗自动中止后回空闲。急停柱状态旁读。</p>
       <div className="panel">
         <p className="sub">{estop ? (estop.engaged ? `急停柱：按下 · ${estop.reason}` : "急停柱：松开") : ""}</p>
         <div className="row">
